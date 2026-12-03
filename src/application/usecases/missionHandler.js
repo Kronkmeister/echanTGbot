@@ -49,11 +49,11 @@ async function handleMissionCommand(msg, bot) {
             msg.from.username || msg.from.first_name || 'unknown'
         );
 
-        const responseText = `✅ Mission created!\n\n` +
-            `🎯 Mission ID: ${mission.id}\n` +
-            `📝 Description: ${mission.description}\n` +
-            `🎁 Reward: 1 OORAH\n\n` +
-            `💡 To complete this mission, react to this message with 🫡`;
+        const responseText = `🚨 Attention eCash Army! A new Mission has been deployed!\n\n` +
+            `🪖 Mission ID: ${mission.id}\n` +
+            `📝 Objective: ${mission.description}\n` +
+            `🎖 Medal Reward: 1 OORAH\n\n` +
+            `✅ If you have completed this mission, react to this message with 🫡 to receive your medal. You must have an eCash address registered with the bot to be eligible for a medal.`;
 
         const sentMessage = await bot.sendMessage(msg.chat.id, responseText, {
             reply_to_message_id: msg.message_id
