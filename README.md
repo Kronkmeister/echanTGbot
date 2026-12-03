@@ -49,6 +49,8 @@ SECONDARY_SPAM_API_KEY=your_secondary_spam_api_key
 # TRANSLATION_API_KEY=your_translation_api_key
 # TRANSLATION_API_ENDPOINT=https://your-dify-host/v1/chat-messages
 ALITAYIN_USER_ID=your_target_user_id
+# Optional: more accounts that unlock a group (comma-separated). The bot works if ANY target account is a member.
+# EXTRA_TARGET_USER_IDS=111111111,222222222
 
 # Dify timeouts (optional)
 AI_REQUEST_TIMEOUT_MS=120000

@@ -50,6 +50,10 @@ module.exports = {
   TARGET_GROUP_IDS: process.env.TARGET_GROUP_IDS.split(','),
   KOUSH_USER_ID: process.env.KOUSH_USER_ID,
   ALITAYIN_USER_ID: process.env.ALITAYIN_USER_ID,
+  // Groups qualify when ANY of these accounts is a member (ALITAYIN_USER_ID plus optional EXTRA_TARGET_USER_IDS).
+  TARGET_USER_IDS: [process.env.ALITAYIN_USER_ID, ...(process.env.EXTRA_TARGET_USER_IDS || '').split(',')]
+    .map((id) => (id || '').trim())
+    .filter(Boolean),
   NOTIFICATION_GROUP_ID: process.env.NOTIFICATION_GROUP_ID,
   // Kept as hardcode — not expected to change between deployments.
   ECASH_ARMY_GROUP_ID: '-1001533588498',

@@ -1,6 +1,6 @@
 const {
     KOUSH_USER_ID,
-    ALITAYIN_USER_ID,
+    TARGET_USER_IDS,
     SPAM_THRESHOLD,
     RELEVANT_KEYWORDS,
     NOTIFICATION_GROUP_ID,
@@ -773,7 +773,13 @@ async function processGroupMessage(msg, bot, ports) {
         console.log('Ports not available, skipping spam detection');
         return false;
     }
-    const hasAlitayin = await ports.telegramGroup.hasMember(msg.chat.id, ALITAYIN_USER_ID);
+    let hasAlitayin = false;
+    for (const targetUserId of TARGET_USER_IDS) {
+        if (await ports.telegramGroup.hasMember(msg.chat.id, targetUserId)) {
+            hasAlitayin = true;
+            break;
+        }
+    }
     console.log(`Has target member: ${hasAlitayin}`);
     if (!hasAlitayin) {
         console.log('Target member not in group, skipping spam detection');

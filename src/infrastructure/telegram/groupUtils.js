@@ -1,4 +1,4 @@
-const { ALITAYIN_USER_ID } = require('../../../config/config.js');
+const { TARGET_USER_IDS } = require('../../../config/config.js');
 
 async function isGroupWithAlitayin(chatId, bot) {
     try {
@@ -12,9 +12,21 @@ async function isGroupWithAlitayin(chatId, bot) {
             return false;
         }
         
-        // If admin, check if alitayin is in group
-        const member = await bot.getChatMember(chatId, ALITAYIN_USER_ID);
-        return member.status !== 'left' && member.status !== 'kicked';
+        // Any one target account in the group is enough
+        for (const userId of TARGET_USER_IDS) {
+            try {
+                const member = await bot.getChatMember(chatId, userId);
+                if (member.status !== 'left' && member.status !== 'kicked') {
+                    return true;
+                }
+            } catch (error) {
+                if (error.message.includes('CHAT_ADMIN_REQUIRED')) {
+                    throw error;
+                }
+                console.error(`Error checking member ${userId}: ${error}`);
+            }
+        }
+        return false;
     } catch (error) {
         if (error.message.includes('CHAT_ADMIN_REQUIRED')) {
             console.log(`Bot needs admin rights in chat ${chatId} to check members`);

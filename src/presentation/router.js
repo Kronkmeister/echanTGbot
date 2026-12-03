@@ -3,7 +3,7 @@ const {
     ALLOWED_USERS,
     BLOCKED_USERS,
     DATA_KEYWORDS,
-    ALITAYIN_USER_ID,
+    TARGET_USER_IDS,
     KOUSH_USER_ID,
 } = require('../../config/config.js');
 const { isGroupWithAlitayin } = require('../infrastructure/telegram/groupUtils.js');
@@ -68,7 +68,7 @@ function isWhitelistedDMUser(msg) {
     if (!msg || !msg.from || !msg.chat) return false;
     const isPrivate = msg.chat.type === "private";
     const fromId = String(msg.from.id);
-    return isPrivate && (fromId === String(ALITAYIN_USER_ID) || fromId === String(KOUSH_USER_ID));
+    return isPrivate && (TARGET_USER_IDS.includes(fromId) || fromId === String(KOUSH_USER_ID));
 }
 
 function isReplyToStandardBotReply(msg) {
