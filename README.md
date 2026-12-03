@@ -45,6 +45,9 @@ NOTIFICATION_GROUP_ID=-1001234567890
 SPAM_THRESHOLD=5
 ADDITIONAL_API_KEY=your_analysis_api_key
 SECONDARY_SPAM_API_KEY=your_secondary_spam_api_key
+# Optional: dedicated translator app (no persona). Falls back to API_KEY/API_ENDPOINT.
+# TRANSLATION_API_KEY=your_translation_api_key
+# TRANSLATION_API_ENDPOINT=https://your-dify-host/v1/chat-messages
 ALITAYIN_USER_ID=your_target_user_id
 
 # Dify timeouts (optional)
