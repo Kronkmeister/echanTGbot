@@ -1,10 +1,20 @@
 const EchanApiClient = require('./echanApi.js');
-const { API_KEY, API_ENDPOINT, TARGET_GROUP_IDS } = require('../../../config/config.js');
+const {
+  API_KEY,
+  API_ENDPOINT,
+  TRANSLATION_API_KEY,
+  TRANSLATION_API_ENDPOINT,
+  TARGET_GROUP_IDS,
+} = require('../../../config/config.js');
 const { stripUrls } = require('../../domain/utils/text.js');
 const { recordTranslationLink } = require('../storage/translationLinkStore.js');
 
 const ALREADY_ENGLISH = 'ALREADY_ENGLISH';
-const client = new EchanApiClient(API_KEY, API_ENDPOINT);
+// A dedicated translator app (no persona) is used when configured; otherwise fall back to the main app.
+const client = new EchanApiClient(
+  TRANSLATION_API_KEY || API_KEY,
+  TRANSLATION_API_KEY ? (TRANSLATION_API_ENDPOINT || API_ENDPOINT) : API_ENDPOINT
+);
 
 async function translateText(text, targetLanguage, userId, { skipIfEnglish = false } = {}) {
   const language = String(targetLanguage || 'English').trim() || 'English';
