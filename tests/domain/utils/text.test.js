@@ -60,6 +60,9 @@ describe('simpleStem', () => {
 });
 
 describe('stripEmoji', () => {
+    it('removes ZWJ sequences without leaving residue', () => {
+        expect(stripEmoji('New ATL 🙋‍♂️')).toBe('New ATL ');
+    });
     it('removes emoji from text', () => {
         expect(stripEmoji('hello 😀 world')).toBe('hello  world');
     });
