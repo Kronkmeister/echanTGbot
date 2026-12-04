@@ -14,7 +14,7 @@ const TEST_ENV_DEFAULTS = {
     SPAM_THRESHOLD: '5',
     ADDITIONAL_API_KEY: 'test-analysis-key',
     SECONDARY_SPAM_API_KEY: 'test-secondary-key',
-    ALITAYIN_USER_ID: '42',
+    GATING_USER_ID: '42',
     ALLOWED_USERS: 'admin',
     LOCAL_LOG_ENABLED: 'false',
     LOG_PROCESS_ERRORS: 'false',

@@ -9,12 +9,15 @@ const REQUIRED = [
   'TARGET_GROUP_IDS',
 ];
 
+// GATING_USER_ID replaces the legacy ALITAYIN_USER_ID; the old name still works.
+const GATING_USER_ID = process.env.GATING_USER_ID || process.env.ALITAYIN_USER_ID;
+const EXTRA_GATING_USER_IDS = process.env.EXTRA_GATING_USER_IDS || process.env.EXTRA_TARGET_USER_IDS || '';
+
 const PROTECTION_REQUIRED = [
   'NOTIFICATION_GROUP_ID',
   'SPAM_THRESHOLD',
   'ADDITIONAL_API_KEY',
   'SECONDARY_SPAM_API_KEY',
-  'ALITAYIN_USER_ID',
 ];
 
 const missing = REQUIRED.filter((key) => !process.env[key]);
@@ -26,7 +29,8 @@ if (missing.length > 0) {
 }
 
 function getMissingProtectionConfig() {
-  return PROTECTION_REQUIRED.filter((key) => !process.env[key]);
+  const missingKeys = PROTECTION_REQUIRED.filter((key) => !process.env[key]);
+  return GATING_USER_ID ? missingKeys : [...missingKeys, 'GATING_USER_ID'];
 }
 
 module.exports = {
@@ -49,9 +53,8 @@ module.exports = {
   BOT_USERNAME: process.env.BOT_USERNAME,
   TARGET_GROUP_IDS: process.env.TARGET_GROUP_IDS.split(','),
   KOUSH_USER_ID: process.env.KOUSH_USER_ID,
-  ALITAYIN_USER_ID: process.env.ALITAYIN_USER_ID,
-  // Groups qualify when ANY of these accounts is a member (ALITAYIN_USER_ID plus optional EXTRA_TARGET_USER_IDS).
-  TARGET_USER_IDS: [process.env.ALITAYIN_USER_ID, ...(process.env.EXTRA_TARGET_USER_IDS || '').split(',')]
+  // The bot only runs in groups where ANY of these accounts is a member: GATING_USER_ID plus optional EXTRA_GATING_USER_IDS.
+  TARGET_USER_IDS: [GATING_USER_ID, ...EXTRA_GATING_USER_IDS.split(',')]
     .map((id) => (id || '').trim())
     .filter(Boolean),
   NOTIFICATION_GROUP_ID: process.env.NOTIFICATION_GROUP_ID,

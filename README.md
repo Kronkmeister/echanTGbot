@@ -48,9 +48,10 @@ SECONDARY_SPAM_API_KEY=your_secondary_spam_api_key
 # Optional: dedicated translator app (no persona). Falls back to API_KEY/API_ENDPOINT.
 # TRANSLATION_API_KEY=your_translation_api_key
 # TRANSLATION_API_ENDPOINT=https://your-dify-host/v1/chat-messages
-ALITAYIN_USER_ID=your_target_user_id
-# Optional: more accounts that unlock a group (comma-separated). The bot works if ANY target account is a member.
-# EXTRA_TARGET_USER_IDS=111111111,222222222
+# Telegram user ID that must be a member of a group for the bot to work there (formerly ALITAYIN_USER_ID).
+GATING_USER_ID=your_gating_user_id
+# Optional: more accounts that unlock a group (comma-separated). The bot works if ANY of them is a member.
+# EXTRA_GATING_USER_IDS=111111111,222222222
 
 # Dify timeouts (optional)
 AI_REQUEST_TIMEOUT_MS=120000
