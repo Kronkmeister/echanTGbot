@@ -6,6 +6,8 @@ const {
     TARGET_USER_IDS,
     KOUSH_USER_ID,
 } = require('../../config/config.js');
+const { runWithCommandMessage } = require('../infrastructure/telegram/autoDeleteManager.js');
+const { createCommandSpamGuard } = require('../application/services/commandSpamGuard.js');
 const { isGroupWithAlitayin } = require('../infrastructure/telegram/groupUtils.js');
 const {
     addMessageToGroup,
@@ -141,6 +143,8 @@ function registerRoutes(bot) {
     const protectionDecisions = new WeakMap();
     const STOP_MESSAGE_PIPELINE = Symbol('stop-message-pipeline');
     const onMessage = (handler) => messageHandlers.push(handler);
+    const commandGuard = createCommandSpamGuard();
+    const throttledCommands = new WeakSet();
     const protectionEnabledForMessage = (msg) => {
         if (!protectionDecisions.has(msg)) {
             protectionDecisions.set(msg, isProtectionEnabled());
@@ -159,7 +163,32 @@ function registerRoutes(bot) {
         }
     });
 
+    // Throttle command floods from non-admins; blocked commands get no response.
     onMessage(async (msg) => {
+        const text = typeof msg.text === 'string' ? msg.text.trim() : '';
+        if (!text.startsWith('/') || !msg.from) return;
+        if (ALLOWED_USERS.includes(msg.from.username)) return;
+        const verdict = commandGuard.check(msg.from.id);
+        if (verdict.allowed) return;
+        throttledCommands.add(msg);
+        handledCommands.add(msg);
+        Promise.resolve(bot.deleteMessage(msg.chat.id, msg.message_id)).catch(() => {});
+        if (verdict.notify) {
+            try {
+                await sendPromptMessage(
+                    bot,
+                    msg.chat.id,
+                    `Please don't use multiple commands in a short period of time. Please wait ${verdict.blockLabel} before using any other command.`,
+                    { autoDeleteAfterMs: 10 * 1000, keepCommand: true }
+                );
+            } catch (error) {
+                console.error('Failed to send command throttle notice:', error);
+            }
+        }
+    });
+
+    onMessage(async (msg) => {
+        if (throttledCommands.has(msg)) return;
         try {
             if (isTranslateCommand(msg)) {
                 await handleTranslateCommand(msg, bot);
@@ -171,7 +200,7 @@ function registerRoutes(bot) {
                 handledCommands.add(msg);
                 return STOP_MESSAGE_PIPELINE;
             }
-            if (await commandRouter.handleMessage(msg, bot)) {
+            if (await runWithCommandMessage(msg, () => commandRouter.handleMessage(msg, bot))) {
                 handledCommands.add(msg);
             }
         } catch (error) {
@@ -180,7 +209,7 @@ function registerRoutes(bot) {
     });
 
     onMessage(async (msg) => {
-        if (!msg.text) return;
+        if (!msg.text || throttledCommands.has(msg)) return;
         const text = msg.text.trim();
         const lower = text.toLowerCase();
         const isChronikCommand = lower.startsWith('/chronik') || lower.startsWith(`/chronik@${BOT_USERNAME.toLowerCase()}`) ||
@@ -195,7 +224,7 @@ function registerRoutes(bot) {
         }
         console.log('\n--- Processing chronik MCP command ---');
         try {
-            await handleChronikCommand(msg, bot, ports);
+            await runWithCommandMessage(msg, () => handleChronikCommand(msg, bot, ports));
         } catch (error) {
             console.error('Chronik MCP command failed:', error);
             await sendPromptMessage(bot, msg.chat.id, '❌ MCP request failed. Please try again later.');
@@ -235,7 +264,7 @@ function registerRoutes(bot) {
         console.log(`\n--- Checking for stored message command: ${commandName} ${timeParam ? `with time ${timeParam}` : ''} ---`);
 
         try {
-            const handled = await handleStoredMessageCommand(msg, bot, commandName, timeParam);
+            const handled = await runWithCommandMessage(msg, () => handleStoredMessageCommand(msg, bot, commandName, timeParam));
             if (!handled) {
                 console.log(`No stored message found for: ${commandName}`);
             }
