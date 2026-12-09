@@ -51,11 +51,14 @@ async function handleHelp(msg, bot) {
     const isAdmin = ALLOWED_USERS.includes(msg.from.username);
     const menuData = getHelpMenu('help_main', isAdmin);
 
+    const isPrivateChat = Number(msg.chat.id) > 0;
     await sendPromptMessage(bot, msg.chat.id, menuData.text, {
         parse_mode: 'HTML',
         reply_markup: {
             inline_keyboard: menuData.keyboard
-        }
+        },
+        // Kept in private chats; removed after 3 minutes in groups.
+        ...(isPrivateChat ? { disableAutoDelete: true } : { autoDeleteAfterMs: 3 * 60 * 1000 })
     });
 }
 
@@ -281,7 +284,7 @@ async function handlePrice(msg, bot) {
         await sendPromptMessage(bot, msg.chat.id, priceMessage, { disableAutoDelete: true });
     } catch (error) {
         console.error('Price query failed:', error);
-        await sendPromptMessage(bot, msg.chat.id, '❌ Failed to get price data. Please try again later.');
+        await sendPromptMessage(bot, msg.chat.id, '❌ Failed to get price data. Please try again later.', { disableAutoDelete: true });
     }
 }
 
@@ -290,14 +293,14 @@ async function handleExplorer(msg, bot) {
     try {
         const parts = msg.text.split(/\s+/);
         if (parts.length < 2) {
-            await sendPromptMessage(bot, msg.chat.id, 'Usage: /explorer <address> [page]');
+            await sendPromptMessage(bot, msg.chat.id, 'Usage: /explorer <address> [page]', { disableAutoDelete: true });
             return;
         }
         const rawQuery = parts[1].trim();
         const userPageInput = parts[2] ? parseInt(parts[2], 10) : 1;
         const page = Number.isFinite(userPageInput) ? Math.max((userPageInput || 1) - 1, 0) : 0;
         const displayPage = page + 1;
-        const loadingMessage = await sendPromptMessage(bot, msg.chat.id, `🔎 Fetching, page ${displayPage}...`);
+        const loadingMessage = await sendPromptMessage(bot, msg.chat.id, `🔎 Fetching, page ${displayPage}...`, { disableAutoDelete: true });
         const result = await handleExplorerAddress(rawQuery, page);
         const { renderExplorerMessage } = require('../views/explorerView.js');
         const textResp = renderExplorerMessage(result, page);
@@ -309,10 +312,10 @@ async function handleExplorer(msg, bot) {
         });
     } catch (error) {
         if (error && error.name === 'InvalidAddressError') {
-            await sendPromptMessage(bot, msg.chat.id, '❌ Invalid address. Please check and try again.');
+            await sendPromptMessage(bot, msg.chat.id, '❌ Invalid address. Please check and try again.', { disableAutoDelete: true });
         } else {
             console.error('Explorer query failed:', error.message);
-            await sendPromptMessage(bot, msg.chat.id, '❌ Failed to fetch explorer data. Please try again later.');
+            await sendPromptMessage(bot, msg.chat.id, '❌ Failed to fetch explorer data. Please try again later.', { disableAutoDelete: true });
         }
     }
 }
@@ -329,7 +332,8 @@ async function handleWallet(msg, bot) {
             await sendPromptMessage(
                 bot,
                 msg.chat.id,
-                '❌ You have not registered an address yet.\n\nUse /signup <ecash_address> first.'
+                '❌ You have not registered an address yet.\n\nUse /signup <ecash_address> first.',
+                { disableAutoDelete: true }
             );
             return;
         }
@@ -340,10 +344,10 @@ async function handleWallet(msg, bot) {
             `📦 Deposit Address: \`${depositAddress || 'Not assigned yet'}\`\n` +
             `💾 DB Balance: *${dbBalance}*`;
 
-        await sendPromptMessage(bot, msg.chat.id, walletText, { parse_mode: 'Markdown' });
+        await sendPromptMessage(bot, msg.chat.id, walletText, { parse_mode: 'Markdown', disableAutoDelete: true });
     } catch (error) {
         console.error('My wallet query failed:', error);
-        await sendPromptMessage(bot, msg.chat.id, '❌ Failed to fetch your wallet data. Please try again later.');
+        await sendPromptMessage(bot, msg.chat.id, '❌ Failed to fetch your wallet data. Please try again later.', { disableAutoDelete: true });
     }
 }
 
@@ -352,10 +356,10 @@ async function handleAvalanche(msg, bot) {
     try {
         const avalancheDto = await handleAvalancheCommand();
         const avalancheMessage = renderAvalancheMessage(avalancheDto);
-        await sendPromptMessage(bot, msg.chat.id, avalancheMessage);
+        await sendPromptMessage(bot, msg.chat.id, avalancheMessage, { disableAutoDelete: true });
     } catch (error) {
         console.error('Avalanche query failed:', error);
-        await sendPromptMessage(bot, msg.chat.id, '❌ Failed to get Avalanche data. Please try again later.');
+        await sendPromptMessage(bot, msg.chat.id, '❌ Failed to get Avalanche data. Please try again later.', { disableAutoDelete: true });
     }
 }
 
@@ -363,7 +367,7 @@ async function handleTime(msg, bot) {
     console.log('\n--- Processing time command ---');
 
     const countryNames = msg.text.split(/\s+/).slice(1);
-    const loadingMessage = await sendPromptMessage(bot, msg.chat.id, '⏰ Getting time...');
+    const loadingMessage = await sendPromptMessage(bot, msg.chat.id, '⏰ Getting time...', { disableAutoDelete: true });
 
     const executeTimeCommand = async () => {
         return withTimeout(handleTimeCommand(countryNames), 5000, 'World time request timed out');
